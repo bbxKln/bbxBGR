@@ -159,6 +159,43 @@ describe('玩家与角色', () => {
 })
 
 describe('场次', () => {
+  it('playedAt 支持分钟精度，列表按游玩时间倒序', async () => {
+    const s = await setupGroup()
+    const mk = async (playedAt: string) => {
+      const res = await apiFetch(`/api/v1/groups/${s.group.id}/sessions`, {
+        method: 'POST',
+        body: JSON.stringify({
+          gameId: s.gameId,
+          playedAt,
+          participantIds: [s.playerIds.admin],
+          winnerIds: [s.playerIds.admin],
+        }),
+        cookie: s.admin.cookie,
+      })
+      expect(res.status).toBe(201)
+    }
+    await mk('2026-11-20T10:30')
+    await mk('2026-11-21T09:15')
+    await mk('2026-11-20') // 历史仅日期数据：同一天内按最早排序
+    const list = await apiFetch(`/api/v1/groups/${s.group.id}/sessions`, { cookie: s.admin.cookie })
+    const { sessions } = (await list.json()) as { sessions: { playedAt: string }[] }
+    expect(sessions.map((x) => x.playedAt)).toEqual(['2026-11-21T09:15', '2026-11-20T10:30', '2026-11-20'])
+
+    // 非法时间被拒绝
+    const bad = await apiFetch(`/api/v1/groups/${s.group.id}/sessions`, {
+      method: 'POST',
+      body: JSON.stringify({
+        gameId: s.gameId,
+        playedAt: '2026-11-20T25:99',
+        participantIds: [s.playerIds.admin],
+        winnerIds: [s.playerIds.admin],
+      }),
+      cookie: s.admin.cookie,
+    })
+    expect(bad.status).toBe(400)
+    expect((await errorOf(bad)).code).toBe('INVALID_SESSION')
+  })
+
   it('校验获胜者/MVP 必须属于参与玩家；删除的桌游不能开新场次', async () => {
     const s = await setupGroup()
     const base = { gameId: s.gameId, playedAt: '2026-11-20', participantIds: [s.playerIds.admin] }

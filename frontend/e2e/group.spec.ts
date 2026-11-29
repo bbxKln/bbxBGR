@@ -139,10 +139,13 @@ test('M2 全流程：桌游/玩家/场次/评论/权限/软删除', async ({ pag
   await expect(page.getByText('B 的评论')).not.toBeVisible()
   await page.getByRole('button', { name: '关闭' }).click()
 
-  // 给 B 设为协管
+  // 给 B 设为协管（在编辑弹窗内操作）
   await page.getByRole('tab', { name: '玩家' }).click()
   const bRow = page.locator('li').filter({ hasText: `账号：${nameB}` })
-  await bRow.getByRole('button', { name: '设为协管' }).click()
+  await bRow.getByRole('button', { name: '编辑' }).click()
+  const editDialog = page.getByRole('dialog')
+  await editDialog.getByRole('button', { name: '设为协管' }).click()
+  await expect(editDialog).toBeHidden()
   await expect(bRow.getByText('协管')).toBeVisible()
 
   // 软删除卡坦岛：提示历史场次，删除后场次仍显示桌游名

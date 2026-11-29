@@ -7,8 +7,7 @@ import { api, ROLE_LABELS } from '../../lib/api'
 import { perPlayerPerGame } from '../../lib/analysis'
 import type { GroupDetail, Player } from '../../types'
 import { WinRateBars } from '../analysis/WinRateBars'
-import { LinkPlayerModal } from './LinkPlayerModal'
-import { PlayerFormModal } from './PlayerFormModal'
+import { PlayerEditModal } from './PlayerEditModal'
 
 const EMPTY_SESSIONS: never[] = []
 const EMPTY_GAMES: never[] = []
@@ -37,27 +36,8 @@ export function PlayersPanel({ group }: { group: GroupDetail }) {
 
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Player | null>(null)
-  const [linking, setLinking] = useState<Player | null>(null)
-  const [removing, setRemoving] = useState<Player | null>(null)
   const [disbandOpen, setDisbandOpen] = useState(false)
   const [copied, setCopied] = useState(false)
-
-  const removeMutation = useMutation({
-    mutationFn: () => api.deletePlayer(group.id, removing!.id),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['players', group.id] })
-      setRemoving(null)
-    },
-  })
-
-  const roleMutation = useMutation({
-    mutationFn: ({ playerId, role }: { playerId: string; role: 'admin_user' | 'member' }) =>
-      api.assignRole(group.id, playerId, role),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['players', group.id] })
-      void queryClient.invalidateQueries({ queryKey: ['group', group.id] })
-    },
-  })
 
   const disbandMutation = useMutation({
     mutationFn: () => api.disbandGroup(group.id),
@@ -129,12 +109,12 @@ export function PlayersPanel({ group }: { group: GroupDetail }) {
             const expanded = expandedPlayerId === player.id
             return (
               <li key={player.id} className="rounded-lg border border-line bg-surface p-3.5">
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-bg text-sm font-semibold text-primary" aria-hidden="true">
                     {player.name.slice(0, 1)}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-2 text-sm font-medium text-ink">
+                    <p className="flex items-center gap-1.5 text-sm font-medium text-ink">
                       <span className="truncate">{player.name}</span>
                       {isMe && <span className="shrink-0 rounded-md bg-bg px-1.5 py-0.5 text-xs text-muted">我</span>}
                       {player.role === 'admin' && (
@@ -148,59 +128,35 @@ export function PlayersPanel({ group }: { group: GroupDetail }) {
                       {player.linkedUsername ? `账号：${player.linkedUsername}` : '未关联账号'}
                     </p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-1">
-                    {isManager && (
-                      <>
-                        <Button variant="ghost" className="h-8 px-2 text-xs" onClick={() => { setEditing(player); setFormOpen(true) }}>
-                          编辑
-                        </Button>
-                        <Button variant="ghost" className="h-8 px-2 text-xs" onClick={() => setLinking(player)}>
-                          关联账号
-                        </Button>
-                        {isAdmin && player.role === 'member' && player.userId && (
-                          <Button
-                            variant="ghost"
-                            className="h-8 px-2 text-xs"
-                            loading={roleMutation.isPending}
-                            onClick={() => roleMutation.mutate({ playerId: player.id, role: 'admin_user' })}
-                          >
-                            设为协管
-                          </Button>
-                        )}
-                        {isAdmin && player.role === 'admin_user' && (
-                          <Button
-                            variant="ghost"
-                            className="h-8 px-2 text-xs"
-                            loading={roleMutation.isPending}
-                            onClick={() => roleMutation.mutate({ playerId: player.id, role: 'member' })}
-                          >
-                            取消协管
-                          </Button>
-                        )}
-                        {(isAdmin || !player.userId) && (
-                          <Button variant="ghost" className="h-8 px-2 text-xs text-danger" onClick={() => setRemoving(player)}>
-                            {player.userId ? '移除' : '删除'}
-                          </Button>
-                        )}
-                      </>
-                    )}
-                    <button
-                      type="button"
-                      aria-label={`查看${player.name}胜率`}
-                      aria-expanded={expanded}
-                      onClick={() => setExpandedPlayerId(expanded ? null : player.id)}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-bg hover:text-ink"
+                  {isManager && (
+                    <Button
+                      variant="ghost"
+                      className="h-8 shrink-0 px-2 text-xs"
+                      onClick={() => {
+                        setEditing(player)
+                        setFormOpen(true)
+                      }}
                     >
-                      <svg
-                        className={`h-4 w-4 transition-transform ${expanded ? 'rotate-90' : ''}`}
-                        viewBox="0 0 16 16"
-                        fill="none"
-                        aria-hidden="true"
-                      >
-                        <path d="M6 3l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </button>
-                  </div>
+                      编辑
+                    </Button>
+                  )}
+                  <button
+                    type="button"
+                    aria-label={`查看${player.name}胜率`}
+                    aria-expanded={expanded}
+                    onClick={() => setExpandedPlayerId(expanded ? null : player.id)}
+                    className="inline-flex h-8 shrink-0 items-center gap-0.5 rounded-lg px-1.5 text-xs text-muted transition-colors hover:bg-bg hover:text-ink"
+                  >
+                    胜率
+                    <svg
+                      className={`h-3.5 w-3.5 transition-transform ${expanded ? 'rotate-90' : ''}`}
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 3l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
                 </div>
                 {expanded && (
                   <div className="mt-3 border-t border-line pt-3">
@@ -221,32 +177,13 @@ export function PlayersPanel({ group }: { group: GroupDetail }) {
         </ul>
       )}
 
-      <PlayerFormModal
+      <PlayerEditModal
         key={`${formOpen ? 'open' : 'closed'}-${editing?.id ?? 'new'}`}
         open={formOpen}
         onClose={() => setFormOpen(false)}
         groupId={group.id}
         player={editing}
-      />
-      <LinkPlayerModal
-        key={`${linking ? 'open' : 'closed'}-${linking?.id ?? 'new'}`}
-        open={linking !== null}
-        onClose={() => setLinking(null)}
-        groupId={group.id}
-        player={linking}
-      />
-      <ConfirmModal
-        open={removing !== null}
-        onClose={() => setRemoving(null)}
-        onConfirm={() => removeMutation.mutate()}
-        loading={removeMutation.isPending}
-        title={removing?.userId ? '移除成员' : '删除玩家'}
-        confirmLabel={removing?.userId ? '移除' : '删除'}
-        message={
-          removing?.userId
-            ? `移除「${removing.name}」后，对方将不再看到本群组；其历史场次与评论会保留。`
-            : `删除玩家档案「${removing?.name}」后，历史场次中的记录会保留其名字。`
-        }
+        isAdmin={isAdmin}
       />
       <ConfirmModal
         open={disbandOpen}

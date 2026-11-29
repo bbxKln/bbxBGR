@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
-import { formatDate, formatDateTime, MAX_COMMENT_LENGTH } from '../../lib/validation'
+import { formatDateTime, formatPlayedAt, MAX_COMMENT_LENGTH } from '../../lib/validation'
 import type { GameSession } from '../../types'
 import { Alert, Button, ConfirmModal, Modal, Spinner, Textarea } from '../../components/ui'
 
@@ -79,7 +79,7 @@ export function SessionDetailModal({
     <Modal open={open} onClose={onClose} title={session.gameName}>
       <div className="space-y-4">
         <div className="flex items-center justify-between text-sm">
-          <span className="text-muted">{formatDate(session.playedAt)}</span>
+          <span className="text-muted">{formatPlayedAt(session.playedAt)}</span>
           <span className="text-xs text-muted">由 {session.createdByName} 记录</span>
         </div>
 

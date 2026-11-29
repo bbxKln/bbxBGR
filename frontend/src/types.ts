@@ -59,7 +59,7 @@ export interface GameSession {
   id: string
   gameId: string
   gameName: string
-  /** YYYY-MM-DD */
+  /** YYYY-MM-DD（历史数据）或 YYYY-MM-DDTHH:mm（本地时间，分钟精度） */
   playedAt: string
   participants: SessionPlayer[]
   winners: SessionPlayer[]

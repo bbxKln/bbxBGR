@@ -19,8 +19,8 @@ export const MAX_TAGS = 8
 
 export const MAX_COMMENT_LENGTH = 500
 
-/** YYYY-MM-DD */
-export const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+/** YYYY-MM-DD 或 YYYY-MM-DDTHH:mm（本地时间，分钟精度）；兼容历史仅日期数据 */
+export const PLAYED_AT_RE = /^\d{4}-\d{2}-\d{2}(T(?:[01]\d|2[0-3]):[0-5]\d)?$/
 
 /** 8 位群组 ID：首位非 0 */
 export const GROUP_ID_RE = /^[1-9]\d{7}$/
@@ -64,7 +64,7 @@ export interface SessionInputShape {
 /** 校验场次输入；返回错误消息或 null */
 export function validateSessionInput(input: SessionInputShape): string | null {
   if (!input.gameId) return '请选择桌游'
-  if (!DATE_RE.test(input.playedAt)) return '请选择游玩时间'
+  if (!PLAYED_AT_RE.test(input.playedAt)) return '请选择游玩时间'
   const participants = new Set(input.participantIds)
   if (participants.size === 0) return '请选择参与玩家'
   if (input.winnerIds.length === 0) return '请选择获胜玩家'

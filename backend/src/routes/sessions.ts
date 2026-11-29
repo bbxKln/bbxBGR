@@ -122,7 +122,7 @@ export const sessionRoutes = new Hono<{ Bindings: Env }>()
     const user = await requireUser(c)
     await requireMembership(c.env.DB, groupId, user)
     const rows = await c.env.DB.prepare(
-      'SELECT id, game_id, played_at, participant_ids, winner_ids, mvp_id, created_by FROM sessions WHERE group_id = ? ORDER BY played_at DESC, id DESC',
+      'SELECT id, game_id, played_at, participant_ids, winner_ids, mvp_id, created_by FROM sessions WHERE group_id = ? ORDER BY played_at DESC, created_at DESC, id DESC',
     )
       .bind(groupId)
       .all<SessionRow>()

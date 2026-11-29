@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../../lib/api'
-import { formatDate } from '../../lib/validation'
+import { formatPlayedAt } from '../../lib/validation'
 import type { Game, GameSession, GroupDetail, Player } from '../../types'
 import { Button, Spinner } from '../../components/ui'
 import { SessionDetailModal } from './SessionDetailModal'
@@ -59,7 +59,7 @@ export function SessionsPanel({ group }: { group: GroupDetail }) {
               >
                 <div className="flex items-center justify-between gap-2">
                   <p className="truncate text-sm font-medium text-ink">{session.gameName}</p>
-                  <span className="shrink-0 text-xs text-muted">{formatDate(session.playedAt)}</span>
+                  <span className="shrink-0 text-xs text-muted">{formatPlayedAt(session.playedAt)}</span>
                 </div>
                 <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                   <span className="text-muted">{session.participants.length} 人参与</span>

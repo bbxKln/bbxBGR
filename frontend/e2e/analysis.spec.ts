@@ -65,8 +65,8 @@ test('M3 分析页：胜率计算、趋势、矩阵与筛选', async ({ page }) 
     await page.getByRole('button', { name: '保存', exact: true }).click()
     await expect(page.getByRole('dialog')).toBeHidden()
   }
-  await createSession('卡坦岛', '2026-01-10', [nameA, '无名'])
-  await createSession('阿瓦隆', '2026-02-15', ['无名'])
+  await createSession('卡坦岛', '2026-01-10T10:00', [nameA, '无名'])
+  await createSession('阿瓦隆', '2026-02-15T10:00', ['无名'])
 
   // ===== 分析页 =====
   await page.getByRole('tab', { name: '分析' }).click()

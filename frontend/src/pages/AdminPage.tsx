@@ -5,7 +5,7 @@ import { Alert, Button, Input, Spinner } from '../components/ui'
 import { api, ApiError } from '../lib/api'
 import type { AdminInfo } from '../types'
 import { NotFoundPage } from './NotFoundPage'
-import { formatDate } from '../lib/validation'
+import { formatPlayedAt } from '../lib/validation'
 
 /** 运营后台：独立运营账号登录（role=operator），普通用户视为 404 */
 export function AdminPage() {
@@ -161,7 +161,7 @@ function AdminDashboard({ admin, onLogout }: { admin: AdminInfo; onLogout: () =>
                   <tbody>
                     {stats.sessions.map((session) => (
                       <tr key={session.id} className="border-b border-line/60">
-                        <td className="py-2 pr-3 whitespace-nowrap text-ink">{formatDate(session.playedAt)}</td>
+                        <td className="py-2 pr-3 whitespace-nowrap text-ink">{formatPlayedAt(session.playedAt)}</td>
                         <td className="px-2 py-2 text-muted">{session.groupName}</td>
                         <td className="px-2 py-2 text-ink">{session.gameName}</td>
                         <td className="max-w-48 px-2 py-2 text-muted">

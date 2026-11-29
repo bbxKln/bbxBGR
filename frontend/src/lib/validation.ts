@@ -24,8 +24,8 @@ export const MAX_TAGS = 8
 /** 评论：最多 500 字 */
 export const MAX_COMMENT_LENGTH = 500
 
-/** 日期：YYYY-MM-DD */
-export const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+/** YYYY-MM-DD 或 YYYY-MM-DDTHH:mm（本地时间，分钟精度）；兼容历史仅日期数据 */
+export const PLAYED_AT_RE = /^\d{4}-\d{2}-\d{2}(T(?:[01]\d|2[0-3]):[0-5]\d)?$/
 
 export interface NormalizeTagsResult {
   tags: string[]
@@ -56,7 +56,7 @@ export function normalizeTags(raw: string[]): NormalizeTagsResult {
 /** 校验场次输入；返回错误消息或 null（校验通过） */
 export function validateSessionInput(input: SessionInput): string | null {
   if (!input.gameId) return '请选择桌游'
-  if (!DATE_RE.test(input.playedAt)) return '请选择游玩时间'
+  if (!PLAYED_AT_RE.test(input.playedAt)) return '请选择游玩时间'
   const participants = new Set(input.participantIds)
   if (participants.size === 0) return '请选择参与玩家'
   if (input.winnerIds.length === 0) return '请选择获胜玩家'
@@ -72,13 +72,24 @@ export function formatDate(date: string): string {
   return `${y}年${Number(m)}月${Number(d)}日`
 }
 
-/** 今天的 YYYY-MM-DD（本地时区） */
-export function todayString(): string {
+/** 当前本地时间的 YYYY-MM-DDTHH:mm（分钟精度，作为新增场次默认值） */
+export function nowLocalDatetime(): string {
   const now = new Date()
-  const y = now.getFullYear()
-  const m = String(now.getMonth() + 1).padStart(2, '0')
-  const d = String(now.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`
+}
+
+/** 历史仅日期数据补 00:00，供 datetime-local 输入框回填 */
+export function toDatetimeLocal(playedAt: string): string {
+  return playedAt.includes('T') ? playedAt : `${playedAt}T00:00`
+}
+
+/** 场次时间显示：有分钟则「2026年11月22日 21:30」，历史仅日期数据只显示日期 */
+export function formatPlayedAt(playedAt: string): string {
+  const [date, time] = playedAt.split('T')
+  if (!time) return formatDate(date)
+  const [hh, mm] = time.split(':')
+  return `${formatDate(date)} ${hh}:${mm}`
 }
 
 /** 把 ISO 时间格式化为「2026年11月22日 21:30」 */

@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
-import { todayString, validateSessionInput } from '../../lib/validation'
+import { nowLocalDatetime, toDatetimeLocal, validateSessionInput } from '../../lib/validation'
 import type { Game, GameSession, Player, SessionInput } from '../../types'
 import { Alert, Button, ChipToggle, Input, Modal } from '../../components/ui'
 
@@ -23,7 +23,9 @@ export function SessionFormModal({
 }) {
   // 由父组件通过 key 重挂载来重置表单状态
   const [gameId, setGameId] = useState(session?.gameId ?? '')
-  const [playedAt, setPlayedAt] = useState(() => session?.playedAt ?? todayString())
+  const [playedAt, setPlayedAt] = useState(() =>
+    session ? toDatetimeLocal(session.playedAt) : nowLocalDatetime(),
+  )
   const [participantIds, setParticipantIds] = useState<string[]>(() => session?.participants.map((p) => p.playerId) ?? [])
   const [winnerIds, setWinnerIds] = useState<string[]>(() => session?.winners.map((w) => w.playerId) ?? [])
   const [mvpId, setMvpId] = useState(session?.mvp?.playerId ?? '')
@@ -108,7 +110,8 @@ export function SessionFormModal({
         <Input
           label="游玩时间"
           name="session-date"
-          type="date"
+          type="datetime-local"
+          step={60}
           value={playedAt}
           onChange={(e) => setPlayedAt(e.target.value)}
         />
